@@ -30,28 +30,35 @@
         <canvas id="embers" aria-hidden="true"></canvas>
         <div id="titles">
           <div class="seal"><i></i><img alt="" src="./steed.svg" /><i></i></div>
-          <h1>Obrona <span>Rohanu</span></h1>
+          <h1><span data-i18n="heading">Obrona</span> <span data-i18n="realm">Rohanu</span></h1>
           <div class="flourish"><i></i><b>◆</b><i></i></div>
-          <p>Utrzymaj bramę do świtu.<br />Odsiecz nadejdzie za minutę.</p>
+          <p>
+            <span data-i18n="goal">Utrzymaj bramę do świtu.</span><br /><span data-i18n="reinforcements"
+              >Odsiecz nadejdzie za minutę.</span
+            >
+          </p>
           <button id="play" class="primary">
-            <i data-lucide="swords"></i><span>Rozpocznij obronę</span>
+            <i data-lucide="swords"></i><span data-i18n="play">Rozpocznij obronę</span>
           </button>
           <div class="links">
-            <button id="help"><i data-lucide="book-open"></i>Jak grać</button>
+            <button id="help"><i data-lucide="book-open"></i><span data-i18n="help">Jak grać</span></button>
             <b>◆</b>
-            <button id="council"><i data-lucide="users"></i>Rada wojenna</button>
+            <button id="council">
+              <i data-lucide="users"></i><span data-i18n="council">Rada wojenna</span>
+            </button>
           </div>
         </div>
         <div id="record" hidden>
-          <i data-lucide="trophy"></i> Najdłuższa obrona <strong id="best"></strong>
+          <i data-lucide="trophy"></i> <span data-i18n="record">Najdłuższa obrona</span>
+          <strong id="best"></strong>
         </div>
       </section>
-      <section id="game" hidden aria-label="Pole bitwy">
+      <section id="game" hidden data-label="battlefield" aria-label="Pole bitwy">
         <div id="viewport">
           <div id="board">
             <img id="terrain" alt="" src="./src/field.webp" draggable="false" />
             <canvas id="shortcut" aria-hidden="true"></canvas>
-            <canvas id="soldiers" aria-label="Armia obrońców i najeźdźców"></canvas>
+            <canvas id="soldiers" data-label="army" aria-label="Armia obrońców i najeźdźców"></canvas>
             <canvas id="fx" aria-hidden="true"></canvas>
             <div id="range" hidden></div>
             <div id="places"></div>
@@ -61,18 +68,18 @@
           <div class="gate">
             <i data-lucide="castle"></i>
             <div>
-              <label>Brama</label><strong id="hp"></strong><small> / 100</small
+              <label data-i18n="gate">Brama</label><strong id="hp"></strong><small> / 100</small
               ><span class="hpbar"><span id="health"></span></span>
             </div>
           </div>
           <div class="money">
             <i data-lucide="coins"></i>
-            <div><label>Złoto</label><strong id="gold"></strong></div>
+            <div><label data-i18n="gold">Złoto</label><strong id="gold"></strong></div>
           </div>
         </div>
         <div id="objective">
           <div><label id="goal"></label><strong id="timer"></strong></div>
-          <div class="wave"><label>Fala</label><strong id="wave"></strong></div>
+          <div class="wave"><label data-i18n="wave">Fala</label><strong id="wave"></strong></div>
         </div>
         <div id="broadcast" hidden aria-live="polite">
           <i id="face" class="portrait"></i>
@@ -82,86 +89,98 @@
           <div id="commanders" hidden></div>
           <div id="prepare">
             <div>
-              <h2>Przygotuj obronę</h2>
-              <p id="buildTip">Kliknij <b>+</b> przy drodze i postaw pierwszą wieżę.</p>
+              <h2 data-i18n="prepare">Przygotuj obronę</h2>
+              <p id="buildTip"></p>
             </div>
-            <button class="primary" id="start"><i data-lucide="flag"></i>Rozpocznij bitwę</button>
+            <button class="primary" id="start">
+              <i data-lucide="flag"></i><span data-i18n="start">Rozpocznij bitwę</span>
+            </button>
           </div>
         </div>
         <div id="tools">
-          <button id="zoomOut" aria-label="Oddal" title="Oddal"><i data-lucide="minus"></i></button>
-          <button id="zoomIn" aria-label="Przybliż" title="Przybliż"><i data-lucide="plus"></i></button>
+          <button id="zoomOut" data-label="zoomOut" aria-label="Oddal" data-title="zoomOut" title="Oddal">
+            <i data-lucide="minus"></i>
+          </button>
+          <button id="zoomIn" data-label="zoomIn" aria-label="Przybliż" data-title="zoomIn" title="Przybliż">
+            <i data-lucide="plus"></i>
+          </button>
         </div>
         <div id="clock">
-          <button id="speed" title="Tempo bitwy">1×</button>
-          <button id="pause" title="Pauza (spacja)" aria-label="Pauza"><i data-lucide="pause"></i></button>
+          <button id="speed" data-title="speed" title="Tempo bitwy">1×</button>
+          <button
+            id="pause"
+            data-title="pauseHint"
+            title="Pauza (spacja)"
+            data-label="pause"
+            aria-label="Pauza"
+          >
+            <i data-lucide="pause"></i>
+          </button>
         </div>
-        <aside id="shop" role="dialog" aria-label="Rozkazy dla wieży" hidden>
+        <aside id="shop" role="dialog" data-label="shop" aria-label="Rozkazy dla wieży" hidden>
           <header>
-            <h2 id="shopTitle">Budowa</h2>
-            <button id="dismiss" class="x" aria-label="Zamknij"><i data-lucide="x"></i></button>
+            <h2 id="shopTitle"></h2>
+            <button id="dismiss" class="x" data-label="close" aria-label="Zamknij">
+              <i data-lucide="x"></i>
+            </button>
           </header>
           <div id="offers"></div>
         </aside>
       </section>
-      <nav id="utils" aria-label="Ustawienia">
+      <nav id="utils" data-label="settings" aria-label="Ustawienia">
+        <div class="languages" role="group" data-label="language">
+          <button type="button" lang="pl" aria-label="Polski" title="Polski">PL</button>
+          <button type="button" lang="en" aria-label="English" title="English">EN</button>
+        </div>
         <button id="audio" aria-label="Wycisz" title="Wycisz (M)"><i data-lucide="volume-2"></i></button>
         <button id="full" aria-label="Pełny ekran" title="Pełny ekran"><i data-lucide="maximize"></i></button>
       </nav>
       <dialog id="manual">
-        <button class="x close" aria-label="Zamknij"><i data-lucide="x"></i></button>
-        <small>Rozkazy garnizonu</small>
-        <h2>Jak grać</h2>
+        <button class="x close" data-label="close" aria-label="Zamknij"><i data-lucide="x"></i></button>
+        <small data-i18n="instructions">Rozkazy garnizonu</small>
+        <h2 data-i18n="help">Jak grać</h2>
         <ol>
-          <li>
-            <b>Obsadź dolinę</b>Wybierz znak <strong>+</strong> obok drogi. Łucznicy są szybcy, balisty
-            przebijają pancerze, katapulty palą całe grupy. Zostaw trochę złota na obronę bramy.
-          </li>
-          <li>
-            <b>Broń bramy przez 60 sekund</b>Rozpocznij bitwę, gdy wieże będą gotowe. Strzelają same. Za
-            zabitych wrogów dostajesz złoto. Kliknij wieżę, by ją ulepszyć lub sprzedać.
-          </li>
-          <li>
-            <b>Wydawaj rozkazy</b>Kliknij portret dowódcy lub naciśnij 1–5. Po rozkazie dowódca musi odpocząć.
-            Południowy mur jest słaby. Wypatruj wyłomu.
-          </li>
-          <li>
-            <b>Wytrzymaj po świcie</b>Po minucie nadjedzie jazda. Kolejne fale będą coraz silniejsze. Od świtu
-            możesz kupować smołę dla wież III poziomu, by na 25 sekund zwiększyć obrażenia o 70%.
-          </li>
+          <li><b data-i18n="setupTitle"></b><span data-i18n="setupText"></span></li>
+          <li><b data-i18n="defendTitle"></b><span data-i18n="defendText"></span></li>
+          <li><b data-i18n="ordersTitle"></b><span data-i18n="ordersText"></span></li>
+          <li><b data-i18n="dawnTitle"></b><span data-i18n="dawnText"></span></li>
         </ol>
-        <p class="keys">
-          Kółko myszy lub +/− przybliża mapę. Przeciągnij, aby ją przesunąć. Spacja wstrzymuje bitwę.
-        </p>
-        <button class="primary close">Rozumiem</button>
+        <p class="keys" data-i18n="controls"></p>
+        <button class="primary close"><span data-i18n="gotIt">Rozumiem</span></button>
       </dialog>
       <dialog id="roster">
-        <button class="x close" aria-label="Zamknij"><i data-lucide="x"></i></button>
-        <small>Obrońcy i najeźdźcy</small>
-        <h2>Rada wojenna</h2>
+        <button class="x close" data-label="close" aria-label="Zamknij"><i data-lucide="x"></i></button>
+        <small data-i18n="sides">Obrońcy i najeźdźcy</small>
+        <h2 data-i18n="council">Rada wojenna</h2>
         <div id="members"></div>
-        <button class="primary close">Powrót</button>
+        <button class="primary close"><span data-i18n="back">Powrót</span></button>
       </dialog>
       <dialog id="pauseBox">
-        <small>Obrona Rohanu</small>
-        <h2>Pauza</h2>
-        <button id="resume" class="primary"><i data-lucide="play"></i>Wznów</button>
-        <button id="pauseHelp" class="secondary">Jak grać</button>
-        <button id="pauseRoster" class="secondary">Rada wojenna</button>
-        <button class="secondary home">Wróć do menu</button>
+        <small data-i18n="title">Obrona Rohanu</small>
+        <h2 data-i18n="pause">Pauza</h2>
+        <button id="resume" class="primary">
+          <i data-lucide="play"></i><span data-i18n="resume">Wznów</span>
+        </button>
+        <button id="pauseHelp" class="secondary"><span data-i18n="help">Jak grać</span></button>
+        <button id="pauseRoster" class="secondary"><span data-i18n="council">Rada wojenna</span></button>
+        <button class="secondary home"><span data-i18n="home">Wróć do menu</span></button>
       </dialog>
       <dialog id="end">
         <small id="outcome"></small>
-        <h2>Brama padła</h2>
+        <h2 data-i18n="fallen">Brama padła</h2>
         <div id="survival"></div>
         <p id="report"></p>
-        <button id="retry" class="primary"><i data-lucide="rotate-ccw"></i>Spróbuj ponownie</button>
-        <button class="secondary home">Wróć do menu</button>
+        <button id="retry" class="primary">
+          <i data-lucide="rotate-ccw"></i><span data-i18n="retry">Spróbuj ponownie</span>
+        </button>
+        <button class="secondary home"><span data-i18n="home">Wróć do menu</span></button>
       </dialog>
       <dialog id="error">
-        <h2>Brak obrazu 3D</h2>
-        <p>Sprawdź połączenie i obsługę WebGL 2 w przeglądarce, a następnie odśwież stronę.</p>
-        <button class="secondary close">Zamknij</button>
+        <h2 data-i18n="error">Brak obrazu 3D</h2>
+        <p data-i18n="errorHelp">
+          Sprawdź połączenie i obsługę WebGL 2 w przeglądarce, a następnie odśwież stronę.
+        </p>
+        <button class="secondary close"><span data-i18n="close">Zamknij</span></button>
       </dialog>
     </main>
   </body>

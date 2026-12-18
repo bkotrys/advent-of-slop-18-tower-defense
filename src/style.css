@@ -189,7 +189,7 @@ h1 {
   color: transparent;
   background-clip: text;
 }
-h1 span {
+h1 span:last-child {
   display: block;
   font-size: 1.218em;
   letter-spacing: 0.021em;
@@ -335,6 +335,61 @@ nav button,
   font:
     600 16px Inter,
     sans-serif;
+}
+.languages {
+  display: flex;
+  gap: 2px;
+  align-items: stretch;
+  background: #071414d9;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  padding: 3px;
+  width: max-content;
+  height: 44px;
+}
+.languages button {
+  width: 41px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 24px;
+  color: #f4dfbb;
+  font:
+    600 13px Inter,
+    sans-serif;
+  letter-spacing: 0.045em;
+  padding-left: 0.045em;
+  box-shadow: none;
+}
+.languages button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #f9df9e, #d5a252);
+  box-shadow: inset 0 0 0 1px #ffefce55;
+  color: #22170d;
+}
+dialog .languages {
+  margin: 18px auto 0;
+}
+@media (max-width: 1000px) {
+  nav .languages {
+    height: 38px;
+  }
+  nav .languages button {
+    width: 37px;
+    font-size: 12px;
+  }
+  #game:not([hidden]) ~ nav .languages {
+    display: none;
+  }
+}
+@media (max-width: 720px), (max-height: 550px) {
+  nav .languages {
+    height: 34px;
+    padding: 2px;
+  }
+  nav .languages button {
+    width: 36px;
+    font-size: 11px;
+  }
 }
 #game {
   isolation: isolate;
@@ -1263,12 +1318,35 @@ li b,
     width: 96vw;
     justify-content: space-evenly;
   }
+  #prepare {
+    padding: 10px 12px;
+    gap: 6px;
+    min-width: min(310px, 94vw);
+  }
+  #prepare h2 {
+    font-size: 16px;
+  }
   #tools {
     flex-direction: row;
-    bottom: calc(var(--safe) + 126px);
+    bottom: calc(var(--safe) + 116px);
   }
   #game.live #tools {
     bottom: calc(var(--safe) + 89px);
+  }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  #prepare h2 {
+    display: none;
+  }
+  #prepare {
+    padding: 7px 12px;
+    gap: 4px;
+  }
+  #prepare .primary {
+    min-height: 36px;
+  }
+  #tools {
+    bottom: calc(var(--safe) + 78px);
   }
 }
 @media (max-width: 365px) {

@@ -4,6 +4,12 @@
 
 Utrzymaj bramę przez minutę. O świcie nadjedzie jazda i dostaniesz 90 sztuk złota. Potem broń się jak najdłużej. Nowa fala nadciąga co 20 sekund, a co trzecią prowadzi Varg. Rekord zostaje w tej przeglądarce.
 
+## PL / EN
+
+Domyślnie gra jest po polsku. Język możesz zmienić w menu głównym, podczas pauzy i na ekranie wyniku. Przeglądarka zapamiętuje wybór.
+
+Select **EN** in the main menu, pause menu or results screen to play in English. Switching languages keeps your current battle and best time. Select **PL** to switch back.
+
 ## Jak grać
 
 - Kliknij **Rozpocznij obronę**, wybierz stanowiska ze znakiem **+** i daj sygnał przyciskiem **Rozpocznij bitwę**. Przed bitwą możesz zmieniać ustawienie za darmo.

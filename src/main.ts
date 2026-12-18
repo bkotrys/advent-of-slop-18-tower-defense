@@ -1,4 +1,5 @@
 import './style.css';
+import { translator, languageKey, savedLanguage, type Language, type Message } from './locale';
 import {
   createIcons,
   createElement,
@@ -102,6 +103,9 @@ let portrait = false,
 const playing = () => phase === 'plan' || phase === 'live';
 const paused = () => !!document.querySelector('dialog[open]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let language = savedLanguage();
+let tr = translator(language);
+let recordSet = false;
 const statKey = 'march.best.18';
 try {
   best = Number(localStorage.getItem(statKey)) || 0;
@@ -116,35 +120,52 @@ function face(el: HTMLElement, index: number) {
   el.style.setProperty('--y', Math.floor(index / 3) * 100 + '%');
 }
 const orders: HTMLButtonElement[] = [];
-heroes.forEach((hero, i) => {
-  const member = document.createElement('div');
-  member.className = 'member';
-  member.innerHTML =
-    '<i class="portrait"></i><div><small>' +
-    hero.title +
-    '</small><b>' +
-    hero.name +
-    ' · ' +
-    hero.power +
-    '</b>' +
-    hero.desc +
-    '</div>';
-  face(member.querySelector('i')!, i);
-  $('members').append(member);
-  if (i === 5) return;
-  const order = document.createElement('button');
-  order.innerHTML =
-    '<i class="portrait"><u hidden></u><kbd>' + (i + 1) + '</kbd></i><span>' + hero.power + '</span>';
-  order.title = hero.name + ' · ' + hero.desc + ' Odnowienie ' + hero.cool + ' s.';
-  order.setAttribute('aria-label', order.title);
-  face(order.querySelector('i')!, i);
-  order.onclick = () => orderHero(i);
-  orders.push(order);
-  $('commanders').append(order);
-});
-function announce(title: string, note: string, faceIndex = -1, seconds = 3.1) {
-  text('event', title);
-  text('description', note);
+function renderCommanders() {
+  $('members').replaceChildren();
+  $('commanders').replaceChildren();
+  orders.length = 0;
+  heroes.forEach((hero, i) => {
+    const member = document.createElement('div');
+    member.className = 'member';
+    member.innerHTML =
+      '<i class="portrait"></i><div><small>' +
+      tr(`${hero.name}Title`) +
+      '</small><b>' +
+      hero.name +
+      ' · ' +
+      tr(`${hero.name}Power`) +
+      '</b>' +
+      tr(`${hero.name}Desc`) +
+      '</div>';
+    face(member.querySelector('i')!, i);
+    $('members').append(member);
+    if (i === 5) return;
+    const order = document.createElement('button');
+    order.innerHTML =
+      '<i class="portrait"><u hidden></u><kbd>' +
+      (i + 1) +
+      '</kbd></i><span>' +
+      tr(`${hero.name}Power`) +
+      '</span>';
+    order.title = hero.name + ' · ' + tr(`${hero.name}Desc`) + ' ' + tr('cooldown') + ' ' + hero.cool + ' s.';
+    order.setAttribute('aria-label', order.title);
+    face(order.querySelector('i')!, i);
+    order.onclick = () => orderHero(i);
+    orders.push(order);
+    $('commanders').append(order);
+  });
+}
+type Notice = { title: Message; note: Message; prefix: string; suffix: string };
+let currentNotice: Notice | undefined;
+function renderNotice() {
+  if (!currentNotice) return;
+  const { title, note, prefix, suffix } = currentNotice;
+  text('event', prefix + tr(title) + suffix);
+  text('description', tr(note));
+}
+function announce(title: Message, note: Message, faceIndex = -1, seconds = 3.1, prefix = '', suffix = '') {
+  currentNotice = { title, note, prefix, suffix };
+  renderNotice();
   $('face').hidden = faceIndex === -1;
   if (faceIndex !== -1) face($('face'), faceIndex);
   toast.hidden = false;
@@ -155,10 +176,10 @@ function orderHero(i: number) {
   closeShop();
   if (b.use(i)) {
     const h = heroes[i]!;
-    announce(h.name + ' · ' + h.power, h.desc, i, 2.25);
-  } else if (i === 2) announce('Brama jest cała', 'Zachowaj naprawę na później.', 2, 1.8);
-  else if (i === 0) announce('Szarża trwa', 'Poczekaj, aż jazda opuści dolinę.', 0, 1.8);
-  else announce('Droga jest pusta', 'Poczekaj na następny oddział.', 1, 1.8);
+    announce(`${h.name}Power`, `${h.name}Desc`, i, 2.25, h.name + ' · ');
+  } else if (i === 2) announce('intact', 'saveRepair', 2, 1.8);
+  else if (i === 0) announce('charging', 'waitCharge', 0, 1.8);
+  else announce('clear', 'waitEnemy', 1, 1.8);
 }
 function handle(e: BattleEvent) {
   fx.handle(e);
@@ -172,21 +193,21 @@ function handle(e: BattleEvent) {
   }
   switch (e.name) {
     case 'wave':
-      if (e.value === 1) announce('Nadciągają z przełęczy', 'Broń bramy. O świcie nadjedzie jazda.', 3);
-      else if (e.value === 2) announce('Nadciąga taran', 'Ustaw balistę na zakręcie drogi.', 2);
-      else if (notice <= 0) announce('Fala ' + b.wave, 'Wróg znów rusza do ataku.', -1, 1.8);
+      if (e.value === 1) announce('approach', 'hold', 3);
+      else if (e.value === 2) announce('ram', 'bend', 2);
+      else if (notice <= 0) announce('wave', 'nextWave', -1, 1.8, '', ' ' + b.wave);
       break;
     case 'chief':
-      announce('Varg · wódz oblężenia', 'Balisty przebijają jego stalowy pancerz.', 5);
+      announce('chief', 'armor', 5);
       break;
     case 'warning':
-      announce('Mur pęka!', 'Przygotuj drugą linię obrony przy ruinach.', 4, 3.8);
+      announce('cracks', 'reinforce', 4, 3.8);
       break;
     case 'break':
-      announce('Wyłom w murze', 'Wróg otworzył skrót do bramy.', 4, 1.8);
+      announce('breach', 'shortcut', 4, 1.8);
       break;
     case 'dawn':
-      announce('Świt · oto odsiecz!', 'Cel osiągnięty. +90 złota. Utrzymaj bramę jak najdłużej.', 0, 5);
+      announce('dawn', 'reward', 0, 5);
       break;
   }
 }
@@ -204,19 +225,13 @@ function hud() {
   text('hp', String(b.gate));
   text('gold', String(b.gold));
   text('wave', String(Math.max(1, b.wave)));
-  text('goal', b.dawn ? 'Czas obrony' : 'Do świtu');
+  text('goal', b.dawn ? tr('survival') : tr('untilDawn'));
   text('timer', timeString(b.dawn ? b.clock : Math.ceil(60 - b.clock)));
   $('health').style.width = b.gate + '%';
   $('health').style.background = b.gate < 36 ? '#fe6543' : '';
   board.classList.toggle('day', b.dawn);
   board.classList.toggle('breached', b.breachOpen);
-  if (phase === 'plan')
-    text(
-      'buildTip',
-      b.towers.some(Boolean)
-        ? 'Możesz dalej budować lub dać sygnał do walki.'
-        : 'Kliknij + przy drodze i postaw pierwszą wieżę.',
-    );
+  if (phase === 'plan') text('buildTip', b.towers.some(Boolean) ? tr('ready') : tr('buildTip'));
   for (const [i, el] of orders.entries()) {
     const n = Math.ceil(b.cool[i]!);
     const tag = el.querySelector('u')!;
@@ -257,7 +272,9 @@ function placeUI() {
     el.style.top = p.y * scale + 'px';
     el.classList.toggle('built', !!t);
     el.classList.toggle('supplied', !!t?.reserve);
-    const title = t ? arms[t.kind]!.name + ', poziom ' + t.level : 'Buduj na stanowisku ' + (i + 1);
+    const title = t
+      ? tr(arms[t.kind]!.type) + ', ' + tr('level') + ' ' + t.level
+      : tr('site') + ' ' + (i + 1);
     el.title = title;
     el.setAttribute('aria-label', title);
     if (t) el.innerHTML = '<span>' + ['I', 'II', 'III'][t.level - 1] + '</span>';
@@ -342,36 +359,56 @@ function openShop(i: number) {
   $('offers').replaceChildren();
   shop.hidden = false;
   const t = b.towers[i];
-  text('shopTitle', t ? arms[t.kind]!.name + ' · ' + ['I', 'II', 'III'][t.level - 1] : 'Budowa');
+  text('shopTitle', t ? tr(arms[t.kind]!.type) + ' · ' + ['I', 'II', 'III'][t.level - 1] : tr('build'));
   if (t) {
     $('offers').innerHTML =
-      '<p>Obrażenia ' + damage(t) + ' · Zasięg ' + radius(t) + '<br>Pokonani wrogowie ' + t.kills + '</p>';
+      '<p>' +
+      tr('damage') +
+      ' ' +
+      damage(t) +
+      ' · ' +
+      tr('range') +
+      ' ' +
+      radius(t) +
+      '<br>' +
+      tr('kills') +
+      ' ' +
+      t.kills +
+      '</p>';
     if (t.level < 3)
       offer(
         3,
-        'Ulepsz',
-        'Obrażenia ' + damage({ ...t, level: t.level + 1 }) + ' · Zasięg ' + (radius(t) + 23),
+        tr('upgrade'),
+        tr('damage') +
+          ' ' +
+          damage({ ...t, level: t.level + 1 }) +
+          ' · ' +
+          tr('range') +
+          ' ' +
+          (radius(t) + 23),
         price(t),
         radius(t) + 23,
         () => b.improve(i),
       );
-    else if (!b.dawn) $('offers').innerHTML += '<p class="night">O świcie odblokujesz zapasy smoły.</p>';
-    else if (t.reserve > 0) $('offers').innerHTML += '<p class="reserve">Płonąca amunicja · +70% obrażeń</p>';
+    else if (!b.dawn) $('offers').innerHTML += '<p class="night">' + tr('unlock') + '</p>';
+    else if (t.reserve > 0) $('offers').innerHTML += '<p class="reserve">' + tr('burning') + '</p>';
     else
-      offer(2, 'Dokup smołę', '+70% obrażeń na ' + supplyTime + ' s.', supplyCost, radius(t), () =>
+      offer(2, tr('supply'), tr('boost') + ' ' + supplyTime + ' s.', supplyCost, radius(t), () =>
         b.supply(i),
       );
     offer(
       4,
-      b.wave ? 'Sprzedaj' : 'Cofnij budowę',
-      b.wave ? 'Odzyskaj 70% złota.' : 'Pełny zwrot przed bitwą.',
+      b.wave ? tr('sell') : tr('undo'),
+      b.wave ? tr('partial') : tr('refund'),
       -b.salvage(t),
       radius(t),
       () => b.sell(i),
     );
     range(radius(t));
   } else {
-    arms.forEach((arm, k) => offer(k, arm.name, arm.tip, arm.price, arm.range, () => b.build(i, k)));
+    arms.forEach((arm, k) =>
+      offer(k, tr(arm.type), tr(`${arm.type}Tip`), arm.price, arm.range, () => b.build(i, k)),
+    );
     range(arms[0].range);
   }
   refreshPrices();
@@ -405,7 +442,9 @@ function resize() {
   portrait = innerWidth < innerHeight * 0.93;
   const w = portrait ? H : W,
     h = portrait ? W : H;
-  scale = Math.min(innerWidth / w, (innerHeight / h) * (portrait ? 0.93 : 1.04));
+  // Leave enough room to reach the outer build sites on short phones.
+  const availableHeight = portrait ? Math.min(innerHeight * 0.93, innerHeight - 100) : innerHeight * 1.04;
+  scale = Math.min(innerWidth / w, availableHeight / h);
   const width = w * scale,
     height = h * scale;
   board.classList.toggle('tall', portrait);
@@ -473,7 +512,7 @@ async function plan() {
   phase = 'loading';
   sfx.start();
   if (!army) {
-    textPlay('Przygotowanie…');
+    textPlay(tr('loading'));
     try {
       const [{ Army }] = await Promise.all([import('./army'), $<HTMLImageElement>('terrain').decode()]);
       army = new Army($<HTMLCanvasElement>('soldiers'));
@@ -485,7 +524,7 @@ async function plan() {
       dlg('error').showModal();
       return;
     } finally {
-      textPlay('Rozpocznij obronę');
+      textPlay(tr('play'));
     }
   }
   b = new Battle();
@@ -517,7 +556,7 @@ function textPlay(v: string) {
 function start() {
   if (phase !== 'plan') return;
   if (!b.towers.some(Boolean)) {
-    announce('Najpierw postaw wieżę', 'Wybierz znak + na mapie i kup uzbrojenie.', 2, 3.4);
+    announce('towerFirst', 'choose', 2, 3.4);
     return;
   }
   closeShop();
@@ -533,8 +572,8 @@ function finish() {
   phase = 'end';
   closeShop();
   sfx.stop();
-  const n = Math.floor(b.clock),
-    recordSet = n > best;
+  const n = Math.floor(b.clock);
+  recordSet = n > best;
   if (recordSet) {
     best = n;
     try {
@@ -542,18 +581,24 @@ function finish() {
     } catch {}
   }
   record();
-  text('outcome', b.dawn ? 'Świt przetrwany' : 'Twierdza nie doczekała świtu');
-  text('survival', timeString(n));
+  renderReport();
+  dlg('end').showModal();
+}
+function renderReport() {
+  text('outcome', b.dawn ? tr('survived') : tr('lost'));
+  text('survival', timeString(b.clock));
   text(
     'report',
-    'Fala ' +
+    tr('wave') +
+      ' ' +
       b.wave +
-      ' · Pokonani wrogowie ' +
+      ' · ' +
+      tr('kills') +
+      ' ' +
       b.kills +
       '\n' +
-      (recordSet ? 'Nowy rekord obrony!' : 'Rekord obrony ' + timeString(best)),
+      (recordSet ? tr('newRecord') : tr('best') + ' ' + timeString(best)),
   );
-  dlg('end').showModal();
 }
 function home() {
   closePanels();
@@ -579,9 +624,12 @@ function audio() {
   sfx.muted = !sfx.muted;
   if (sfx.muted) sfx.stop();
   else if (playing()) sfx.start();
+  updateAudioButton();
+}
+function updateAudioButton() {
   const a = $('audio');
   a.replaceChildren(createElement(sfx.muted ? VolumeX : Volume2));
-  a.title = sfx.muted ? 'Włącz dźwięk (M)' : 'Wycisz (M)';
+  a.title = sfx.muted ? tr('unmute') : tr('mute');
   a.setAttribute('aria-label', a.title);
 }
 $('audio').onclick = audio;
@@ -590,12 +638,13 @@ $('full').onclick = async () => {
   if (document.fullscreenElement) await document.exitFullscreen();
   else await document.documentElement.requestFullscreen().catch(() => {});
 };
-document.onfullscreenchange = () => {
+document.onfullscreenchange = updateFullscreenButton;
+function updateFullscreenButton() {
   const el = $('full');
   el.replaceChildren(createElement(document.fullscreenElement ? Minimize : Maximize));
-  el.title = document.fullscreenElement ? 'Opuść pełny ekran' : 'Pełny ekran';
+  el.title = document.fullscreenElement ? tr('exitFullscreen') : tr('fullscreen');
   el.setAttribute('aria-label', el.title);
-};
+}
 $('help').onclick = $('pauseHelp').onclick = () => dlg('manual').showModal();
 $('council').onclick = $('pauseRoster').onclick = () => dlg('roster').showModal();
 $('pause').onclick = pause;
@@ -634,7 +683,7 @@ window.onkeydown = (e) => {
     else pause();
     e.preventDefault();
   }
-  if (e.code === 'Space') {
+  if (e.code === 'Space' && !(e.target instanceof Element && e.target.closest('.languages'))) {
     e.preventDefault();
     pause();
   }
@@ -676,4 +725,54 @@ function loop(t: number) {
   hud();
   if (b.lost) finish();
 }
+
+const picker = document.querySelector<HTMLElement>('#utils .languages')!;
+for (const id of ['pauseBox', 'end']) $(id).append(picker.cloneNode(true));
+const languageButtons = document.querySelectorAll<HTMLButtonElement>('.languages button');
+
+function applyLanguage(next: Language) {
+  language = next;
+  tr = translator(next);
+  document.documentElement.lang = next;
+  document.querySelector<HTMLElement>('advent-badge')!.lang = next;
+  document.title = tr('title') + ' · Tower defense';
+  document.querySelector<HTMLMetaElement>('meta[property="og:title"]')!.content = document.title;
+  document.querySelector<HTMLMetaElement>('meta[property="og:description"]')!.content = tr('social');
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = tr('description');
+  for (const button of languageButtons) button.setAttribute('aria-pressed', String(button.lang === next));
+  for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]'))
+    el.textContent = tr(el.dataset.i18n as Message);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-label]'))
+    el.setAttribute('aria-label', tr(el.dataset.label as Message));
+  for (const el of document.querySelectorAll<HTMLElement>('[data-title]'))
+    el.title = tr(el.dataset.title as Message);
+  updateAudioButton();
+  updateFullscreenButton();
+  renderCommanders();
+  if (phase === 'loading') textPlay(tr('loading'));
+  if (phase === 'end') renderReport();
+  if (playing() || phase === 'end') {
+    placeUI();
+    if (selected >= 0) {
+      const site = selected;
+      closeShop();
+      openShop(site);
+    }
+    hud();
+    renderNotice();
+  }
+}
+
+for (const button of languageButtons)
+  button.onclick = () => {
+    const next = button.lang === 'en' ? 'en' : 'pl';
+    if (language === next) return;
+    applyLanguage(next);
+    try {
+      localStorage.setItem(languageKey, next);
+    } catch {
+      /* Keep the choice for this visit. */
+    }
+  };
+applyLanguage(language);
 requestAnimationFrame(loop);

@@ -111,78 +111,54 @@ export const places = [
 ].map((p) => point(p[0]!, p[1]!));
 export const arms = [
   {
-    name: 'Łucznicy',
     type: 'archer',
     price: 80,
     damage: 16,
     period: 0.62,
     range: 242,
-    tip: 'Szybkie salwy na piechotę.',
   },
   {
-    name: 'Balista',
     type: 'bolt',
     price: 115,
     damage: 72,
     period: 1.55,
     range: 306,
-    tip: 'Ciężki bełt przebija pancerz.',
   },
   {
-    name: 'Katapulta',
     type: 'fire',
     price: 145,
     damage: 48,
     period: 2.8,
     range: 264,
-    tip: 'Płonące pociski rażą grupy.',
   },
 ] as const;
 export type Weapon = (typeof arms)[number]['type'];
 export const heroes = [
   {
     name: 'Hilda',
-    title: 'Marszałkini Marchii',
-    power: 'Szarża',
     cool: 41,
-    desc: 'Jazda rusza spod bramy, tratuje wrogów i odrzuca ich w głąb doliny.',
   },
   {
     name: 'Runa',
-    title: 'Łowczyni',
-    power: 'Salwa',
     cool: 24,
-    desc: 'Deszcz strzał spada na wszystkich wrogów. Najlepiej działa na lekką piechotę.',
   },
   {
     name: 'Bren',
-    title: 'Budowniczy',
-    power: 'Naprawa',
     cool: 38,
-    desc: 'Natychmiast odbudowuje 35 punktów wytrzymałości bramy.',
   },
   {
     name: 'Yrsa',
-    title: 'Pani grodu',
-    power: 'Róg bojowy',
     cool: 35,
-    desc: 'Przez 9 sekund załogi wszystkich wież strzelają dwa razy szybciej.',
   },
   {
     name: 'Dagan',
-    title: 'Kapitan straży',
-    power: 'Tarcze',
     cool: 29,
-    desc: 'Formacja tarcz na 8 sekund zatrzymuje napastników na ostatnim zakręcie i odpycha ich spod bramy.',
   },
   {
     name: 'Varg',
-    title: 'Wódz oblężenia',
-    power: 'Wróg',
     cool: 0,
-    desc: 'Wkracza do doliny z ciężką eskortą. Jego pancerz najłatwiej przebić z balisty.',
   },
-];
+] as const;
 export const unit = [
   { label: 'Piechur', hp: 54, speed: 91, attack: 3, armor: 1, reward: 7 },
   { label: 'Zwiadowca', hp: 39, speed: 147, attack: 2, armor: 0, reward: 5 },
