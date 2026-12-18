@@ -1,22 +1,168 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Obrona Rohanu · Tower defense</title>
+    <meta name="theme-color" content="#091212" />
+    <meta
+      name="description"
+      content="Zbuduj wieże, poprowadź jazdę i utrzymaj bramę Rohanu do świtu. Pierwsza minuta to dopiero początek oblężenia."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Obrona Rohanu · Tower defense" />
+    <meta
+      property="og:description"
+      content="Minuta do odsieczy. Pięcioro dowódców. Jak długo utrzymasz bramę?"
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./steed.svg" />
+    <link rel="preload" href="./src/cover.webp" as="image" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
     <advent-badge day="18" name="Tower defense"></advent-badge>
-    <main id="app"></main>
+    <main>
+      <section id="home">
+        <canvas id="embers" aria-hidden="true"></canvas>
+        <div id="titles">
+          <div class="seal"><i></i><img alt="" src="./steed.svg" /><i></i></div>
+          <h1>Obrona <span>Rohanu</span></h1>
+          <div class="flourish"><i></i><b>◆</b><i></i></div>
+          <p>Utrzymaj bramę do świtu.<br />Odsiecz nadejdzie za minutę.</p>
+          <button id="play" class="primary">
+            <i data-lucide="swords"></i><span>Rozpocznij obronę</span>
+          </button>
+          <div class="links">
+            <button id="help"><i data-lucide="book-open"></i>Jak grać</button>
+            <b>◆</b>
+            <button id="council"><i data-lucide="users"></i>Rada wojenna</button>
+          </div>
+        </div>
+        <div id="record" hidden>
+          <i data-lucide="trophy"></i> Najdłuższa obrona <strong id="best"></strong>
+        </div>
+      </section>
+      <section id="game" hidden aria-label="Pole bitwy">
+        <div id="viewport">
+          <div id="board">
+            <img id="terrain" alt="" src="./src/field.webp" draggable="false" />
+            <canvas id="shortcut" aria-hidden="true"></canvas>
+            <canvas id="soldiers" aria-label="Armia obrońców i najeźdźców"></canvas>
+            <canvas id="fx" aria-hidden="true"></canvas>
+            <div id="range" hidden></div>
+            <div id="places"></div>
+          </div>
+        </div>
+        <div id="stats">
+          <div class="gate">
+            <i data-lucide="castle"></i>
+            <div>
+              <label>Brama</label><strong id="hp"></strong><small> / 100</small
+              ><span class="hpbar"><span id="health"></span></span>
+            </div>
+          </div>
+          <div class="money">
+            <i data-lucide="coins"></i>
+            <div><label>Złoto</label><strong id="gold"></strong></div>
+          </div>
+        </div>
+        <div id="objective">
+          <div><label id="goal"></label><strong id="timer"></strong></div>
+          <div class="wave"><label>Fala</label><strong id="wave"></strong></div>
+        </div>
+        <div id="broadcast" hidden aria-live="polite">
+          <i id="face" class="portrait"></i>
+          <div><strong id="event"></strong><span id="description"></span></div>
+        </div>
+        <div id="bottom">
+          <div id="commanders" hidden></div>
+          <div id="prepare">
+            <div>
+              <h2>Przygotuj obronę</h2>
+              <p id="buildTip">Kliknij <b>+</b> przy drodze i postaw pierwszą wieżę.</p>
+            </div>
+            <button class="primary" id="start"><i data-lucide="flag"></i>Rozpocznij bitwę</button>
+          </div>
+        </div>
+        <div id="tools">
+          <button id="zoomOut" aria-label="Oddal" title="Oddal"><i data-lucide="minus"></i></button>
+          <button id="zoomIn" aria-label="Przybliż" title="Przybliż"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="clock">
+          <button id="speed" title="Tempo bitwy">1×</button>
+          <button id="pause" title="Pauza (spacja)" aria-label="Pauza"><i data-lucide="pause"></i></button>
+        </div>
+        <aside id="shop" role="dialog" aria-label="Rozkazy dla wieży" hidden>
+          <header>
+            <h2 id="shopTitle">Budowa</h2>
+            <button id="dismiss" class="x" aria-label="Zamknij"><i data-lucide="x"></i></button>
+          </header>
+          <div id="offers"></div>
+        </aside>
+      </section>
+      <nav id="utils" aria-label="Ustawienia">
+        <button id="audio" aria-label="Wycisz" title="Wycisz (M)"><i data-lucide="volume-2"></i></button>
+        <button id="full" aria-label="Pełny ekran" title="Pełny ekran"><i data-lucide="maximize"></i></button>
+      </nav>
+      <dialog id="manual">
+        <button class="x close" aria-label="Zamknij"><i data-lucide="x"></i></button>
+        <small>Rozkazy garnizonu</small>
+        <h2>Jak grać</h2>
+        <ol>
+          <li>
+            <b>Obsadź dolinę</b>Wybierz znak <strong>+</strong> obok drogi. Łucznicy są szybcy, balisty
+            przebijają pancerze, katapulty palą całe grupy. Zostaw trochę złota na obronę bramy.
+          </li>
+          <li>
+            <b>Broń bramy przez 60 sekund</b>Rozpocznij bitwę, gdy wieże będą gotowe. Strzelają same. Za
+            zabitych wrogów dostajesz złoto. Kliknij wieżę, by ją ulepszyć lub sprzedać.
+          </li>
+          <li>
+            <b>Wydawaj rozkazy</b>Kliknij portret dowódcy lub naciśnij 1–5. Po rozkazie dowódca musi odpocząć.
+            Południowy mur jest słaby. Wypatruj wyłomu.
+          </li>
+          <li>
+            <b>Wytrzymaj po świcie</b>Po minucie nadjedzie jazda. Kolejne fale będą coraz silniejsze. Od świtu
+            możesz kupować smołę dla wież III poziomu, by na 25 sekund zwiększyć obrażenia o 70%.
+          </li>
+        </ol>
+        <p class="keys">
+          Kółko myszy lub +/− przybliża mapę. Przeciągnij, aby ją przesunąć. Spacja wstrzymuje bitwę.
+        </p>
+        <button class="primary close">Rozumiem</button>
+      </dialog>
+      <dialog id="roster">
+        <button class="x close" aria-label="Zamknij"><i data-lucide="x"></i></button>
+        <small>Obrońcy i najeźdźcy</small>
+        <h2>Rada wojenna</h2>
+        <div id="members"></div>
+        <button class="primary close">Powrót</button>
+      </dialog>
+      <dialog id="pauseBox">
+        <small>Obrona Rohanu</small>
+        <h2>Pauza</h2>
+        <button id="resume" class="primary"><i data-lucide="play"></i>Wznów</button>
+        <button id="pauseHelp" class="secondary">Jak grać</button>
+        <button id="pauseRoster" class="secondary">Rada wojenna</button>
+        <button class="secondary home">Wróć do menu</button>
+      </dialog>
+      <dialog id="end">
+        <small id="outcome"></small>
+        <h2>Brama padła</h2>
+        <div id="survival"></div>
+        <p id="report"></p>
+        <button id="retry" class="primary"><i data-lucide="rotate-ccw"></i>Spróbuj ponownie</button>
+        <button class="secondary home">Wróć do menu</button>
+      </dialog>
+      <dialog id="error">
+        <h2>Brak obrazu 3D</h2>
+        <p>Sprawdź połączenie i obsługę WebGL 2 w przeglądarce, a następnie odśwież stronę.</p>
+        <button class="secondary close">Zamknij</button>
+      </dialog>
+    </main>
   </body>
 </html>

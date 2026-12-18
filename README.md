@@ -1,32 +1,34 @@
-# My Advent of AI Slop entry
+# Obrona Rohanu
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+[Zagraj w przeglądarce](https://bkotrys.github.io/advent-of-slop-18-tower-defense/) · [Advent of AI Slop](https://advent-of-slop.quesma.com) · Dzień 18 · Tower defense
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Utrzymaj bramę przez minutę. O świcie nadjedzie jazda i dostaniesz 90 sztuk złota. Potem broń się jak najdłużej. Nowa fala nadciąga co 20 sekund, a co trzecią prowadzi Varg. Rekord zostaje w tej przeglądarce.
 
-## Publishing
+## Jak grać
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- Kliknij **Rozpocznij obronę**, wybierz stanowiska ze znakiem **+** i daj sygnał przyciskiem **Rozpocznij bitwę**. Przed bitwą możesz zmieniać ustawienie za darmo.
+- Łucznicy szybko ostrzeliwują piechotę, balisty przebijają pancerze, katapulty trafiają całe grupy. Klikaj wieże, by ulepszać je do III poziomu. Po świcie możesz kupić smołę, która zwiększa obrażenia na 25 sekund.
+- Klikaj portrety lub używaj klawiszy **1–5**, żeby wezwać jazdę, wystrzelić salwę, naprawić bramę, zadąć w róg lub wystawić mur tarcz.
+- Kółko myszy, dwa palce albo **+ / −** zmieniają zbliżenie. Przeciąganie przesuwa przybliżony widok. **Spacja** wstrzymuje grę, **M** przełącza dźwięk.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Inspiracje i materiały
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+To autorska, niekanoniczna bitwa na pograniczu Rohanu. Rola kawalerii, nocny szturm i nadejście odsieczy nawiązują do opisów [Rohanu](https://tolkiengateway.net/wiki/Rohan) oraz [bitwy o Rogaty Gród](https://www.encyclopedia-of-arda.com/b/battleofthehornburg.html). Pomysł na drugą drogę ataku wziął się z opisów [fortyfikacji](https://tolkiengateway.net/wiki/Deeping-stream) i [oblężenia](https://tolkiengateway.net/wiki/Battle_of_the_Hornburg). Układ doliny, dowódcy i przebieg fal powstały na potrzeby gry.
 
-## More
+- Wbudowane narzędzie OpenAI ImageGen wygenerowało [okładkę](./src/cover.webp), [teren](./src/field.webp) i [portrety](./src/heroes.webp). [Prompty i nazwy plików](./artwork.txt).
+- Modele wojsk, koni, machin i murów powstają w kodzie z użyciem [Three.js](https://threejs.org/). Ruch, zasięgi i obrażenia oblicza symulacja z krokiem 1/60 s. Drogi, skala obiektów i balistyka są uproszczone dla czytelności planszy.
+- [Muzyka i efekty](./src/sound.ts) powstają na bieżąco w [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API). Gra nie zawiera nagrań filmowych.
+- Ikony pochodzą z [Lucide](https://lucide.dev/). Kroje [Cinzel](https://fontsource.org/fonts/cinzel), [Lora](https://fontsource.org/fonts/lora) i [Inter](https://fontsource.org/fonts/inter) są dołączone lokalnie.
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+## Jak powstała gra
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+Agent OpenAI Codex z modelem `gpt-6.3-astra` pracował na [szablonie Quesma](https://github.com/QuesmaOrg/advent-of-slop-template). Licznik sesji dla 18 grudnia do etapu przygotowania publikacji wskazał około 14,56 mln tokenów, w tym 13,98 mln wejściowych z pamięci podręcznej i 53 tys. wyjściowych. To różnica wskazań sesji tekstowej, bez osobnej wyceny generowania grafik.
+
+Gra wymaga WebGL 2. Do pracy lokalnej użyj wersji Node.js z [pliku .nvmrc](./.nvmrc) oraz pnpm. GitHub Actions publikuje wersję z gałęzi `main`.
 
 ```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm test
 pnpm build
 ```
